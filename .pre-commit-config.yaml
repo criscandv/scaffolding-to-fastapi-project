@@ -1,0 +1,38 @@
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/psf/black
+    rev: 25.1.0
+    hooks:
+      - id: black
+        args: [--config=pyproject.toml]
+        files: ^(app)/
+        exclude: ^(docs|logs|alembic)/
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args: [--settings-path=.isort.cfg]
+        files: ^(app)/
+        exclude: ^(docs|logs|alembic)/
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.2.0
+    hooks:
+      - id: flake8
+        args: [--config=.flake8]
+        files: ^(app)/
+        exclude: ^(docs|logs|alembic)/
+
+  - repo: local
+    hooks:
+      - id: git-amend
+        name: Git Amend
+        entry: bash -c '
+          if [ -n "$(git diff --name-only --cached)" ]; then
+          git add -u && git commit --amend --no-edit
+          fi'
+        language: system
+        pass_filenames: false
+        stages: [post-commit]
